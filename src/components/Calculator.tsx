@@ -42,13 +42,15 @@ function applyOperator(a: number, b: number, op: Operator): number {
   }
 }
 
-/** 将计算结果格式化为易读字符串，避免过长小数 */
+/** 将计算结果格式化为易读字符串，避免过长小数；溢出或非数统一为「错误」 */
 function formatResult(value: number): string {
   if (!Number.isFinite(value)) return "错误";
-  // 消除浮点误差：先取合理精度再去掉尾随 0
-  const rounded = Math.round(value * 1e12) / 1e12;
-  const s = String(rounded);
-  return s;
+  // 消除浮点误差：先取合理精度；避免 value * 1e12 溢出成 Infinity 导致屏显 "Infinity"
+  const scaled = value * 1e12;
+  if (!Number.isFinite(scaled)) return "错误";
+  const rounded = Math.round(scaled) / 1e12;
+  if (!Number.isFinite(rounded)) return "错误";
+  return String(rounded);
 }
 
 /**
@@ -145,9 +147,16 @@ export default function Calculator() {
           return { ...INITIAL, display: "错误" };
         }
         const display = formatResult(nextVal);
+        if (display === "错误") {
+          return { ...INITIAL, display: "错误" };
+        }
+        const storedNext = parseFloat(display);
+        if (Number.isNaN(storedNext)) {
+          return { ...INITIAL, display: "错误" };
+        }
         return {
           display,
-          stored: parseFloat(display),
+          stored: storedNext,
           pendingOp: op,
           freshInput: true,
         };
@@ -179,8 +188,12 @@ export default function Calculator() {
       if (!Number.isFinite(result)) {
         return { ...INITIAL, display: "错误" };
       }
+      const display = formatResult(result);
+      if (display === "错误") {
+        return { ...INITIAL, display: "错误" };
+      }
       return {
-        display: formatResult(result),
+        display,
         stored: null,
         pendingOp: null,
         freshInput: true,

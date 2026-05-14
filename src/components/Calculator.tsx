@@ -73,7 +73,7 @@ export default function Calculator() {
         "n1 n2 n3 eq"
         "n0 n0 dot eq"
       `,
-      gap: "4px",
+      gap: "6px",
     }),
     [],
   );
@@ -201,18 +201,25 @@ export default function Calculator() {
     });
   }, []);
 
+  /** 普通键：中性浅底；焦点环用中性色，避免与等号蓝抢色 */
   const baseBtn =
-    "flex items-center justify-center min-h-[2.75rem] border-0 text-lg font-medium cursor-pointer select-none bg-white text-black active:opacity-90";
+    "flex items-center justify-center min-h-[2.75rem] rounded-xl border-0 text-lg font-semibold cursor-pointer select-none bg-zinc-200 text-zinc-900 shadow-sm transition-[transform,box-shadow,background-color] duration-150 hover:bg-white hover:shadow-md active:scale-[0.97] active:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950";
+
+  /**
+   * 等号键：双行占位 + 蓝色扁平主色，无渐变、无外发光/内高光等装饰性光影
+   */
+  const equalsBtn =
+    "relative z-[1] flex min-h-[2.75rem] items-center justify-center rounded-xl border border-sky-800 bg-sky-600 text-3xl font-black leading-none tracking-tight text-white transition-[transform,background-color,border-color] duration-150 hover:bg-sky-500 hover:border-sky-700 active:scale-[0.97] active:bg-sky-700 active:border-sky-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950";
 
   return (
     <div
-      className="w-full max-w-[280px] rounded-sm bg-black p-1 font-sans"
+      className="w-full max-w-[300px] rounded-2xl bg-neutral-950 p-2 font-sans shadow-2xl ring-1 ring-white/10"
       role="application"
       aria-label="计算器"
     >
-      {/* 屏显：白底、右对齐 */}
+      {/* 屏显：白底、右对齐，与键盘区层次区分 */}
       <div
-        className="mb-1 min-h-[3rem] bg-white px-3 py-2 text-right text-2xl font-medium tabular-nums text-black leading-8 break-all"
+        className="mb-2 min-h-[3.25rem] rounded-xl bg-white px-3 py-2.5 text-right text-2xl font-semibold tabular-nums text-zinc-900 leading-8 shadow-inner ring-1 ring-black/5 break-all"
         aria-live="polite"
         aria-atomic="true"
       >
@@ -275,12 +282,7 @@ export default function Calculator() {
           </button>
         ))}
 
-        <button
-          type="button"
-          className={`${baseBtn} bg-orange-500 text-black`}
-          style={{ gridArea: "eq" }}
-          onClick={equals}
-        >
+        <button type="button" className={equalsBtn} style={{ gridArea: "eq" }} onClick={equals} aria-label="等于">
           =
         </button>
 

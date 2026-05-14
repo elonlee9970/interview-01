@@ -1,6 +1,6 @@
 # interview-01
 
-基于 [Next.js](https://nextjs.org)（App Router）与 **React + TypeScript** 的前端练习项目，首页提供**四则运算计算器**示例组件。
+基于 [Next.js](https://nextjs.org)（App Router）与 **React + TypeScript** 的前端项目，首页提供**四则运算计算器**组件，支持键盘输入。
 
 ## 技术栈
 
@@ -67,6 +67,23 @@ npm run lint
 | `C` | 清空：重置所有内部状态，屏显为 `0`。 |
 | `DEL` | 删除屏显上**最后一个字符**；在「刚按完运算符、等待新数」的状态下通常不改变屏显。 |
 
+### 键盘快捷键
+
+在页面焦点**不在**`input`/`textarea`/`select`或可编辑区域时，以下按键会映射到与按钮相同的逻辑（未按`Ctrl`/`Meta`/`Alt`时生效）：
+
+| 按键 | 作用 |
+|------|------|
+| `0`–`9`、小键盘数字 | 输入数字 |
+| `.`、`NumpadDecimal` | 小数点 |
+| `+`、`NumpadAdd` | 加 |
+| `-`、`NumpadSubtract` | 减 |
+| `*`、`NumpadMultiply` | 乘 |
+| `/`、`NumpadDivide` | 除 |
+| `Enter`、`NumpadEnter`、`=` | 等于 |
+| `Escape` | 清空（同`C`） |
+| `Backspace`、`Delete` | 退格（同`DEL`） |
+| `c`/`C` | 清空（同`C`，与`Ctrl+C`等组合键不冲突） |
+
 ### 行为说明（细节）
 
 - **错误**：除零或非法运算后屏显为「错误」；之后按数字或 `.` 会**重新开始**输入；按 `C` 也可恢复初始状态。
@@ -82,7 +99,7 @@ src/
 │   ├── page.tsx        # 首页（挂载计算器）
 │   └── globals.css     # 全局样式
 └── components/
-    └── Calculator.tsx  # 计算器组件（含状态与运算逻辑）
+    └── Calculator.tsx  # 计算器组件（状态、运算逻辑、全局键盘监听）
 ```
 
 ## 部署

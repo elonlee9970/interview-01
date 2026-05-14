@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 /** 支持的运算符（内部用 ASCII，界面展示 ÷×） */
 type Operator = "+" | "-" | "*" | "/";
@@ -51,6 +51,13 @@ function formatResult(value: number): string {
   const rounded = Math.round(scaled) / 1e12;
   if (!Number.isFinite(rounded)) return "错误";
   return String(rounded);
+}
+
+/** 焦点在可编辑区域时不拦截按键，避免影响页面其它输入框 */
+function isTypingContext(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  return Boolean(target.closest("input, textarea, select"));
 }
 
 /**
@@ -201,6 +208,76 @@ export default function Calculator() {
     });
   }, []);
 
+  /** 全局键盘：主键盘 + 小键盘；在输入类元素内不响应 */
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (isTypingContext(e.target)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const { key, code } = e;
+
+      if (key >= "0" && key <= "9" && key.length === 1) {
+        e.preventDefault();
+        inputDigit(key);
+        return;
+      }
+
+      if (key === "." || code === "NumpadDecimal") {
+        e.preventDefault();
+        inputDecimal();
+        return;
+      }
+
+      if (key === "+" || code === "NumpadAdd") {
+        e.preventDefault();
+        inputOperator("+");
+        return;
+      }
+      if (key === "-" || code === "NumpadSubtract") {
+        e.preventDefault();
+        inputOperator("-");
+        return;
+      }
+      if (key === "*" || code === "NumpadMultiply") {
+        e.preventDefault();
+        inputOperator("*");
+        return;
+      }
+      if (key === "/" || code === "NumpadDivide") {
+        e.preventDefault();
+        inputOperator("/");
+        return;
+      }
+
+      if (key === "Enter" || code === "NumpadEnter" || key === "=") {
+        e.preventDefault();
+        equals();
+        return;
+      }
+
+      if (key === "Escape") {
+        e.preventDefault();
+        resetAll();
+        return;
+      }
+
+      if (key === "Backspace" || key === "Delete") {
+        e.preventDefault();
+        deleteLast();
+        return;
+      }
+
+      if (key === "c" || key === "C") {
+        e.preventDefault();
+        resetAll();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [deleteLast, equals, inputDecimal, inputDigit, inputOperator, resetAll]);
+
   /** 普通键：中性浅底；焦点环用中性色，避免与等号蓝抢色 */
   const baseBtn =
     "flex items-center justify-center min-h-[2.75rem] rounded-xl border-0 text-lg font-semibold cursor-pointer select-none bg-zinc-200 text-zinc-900 shadow-sm transition-[transform,box-shadow,background-color] duration-150 hover:bg-white hover:shadow-md active:scale-[0.97] active:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950";
@@ -216,6 +293,7 @@ export default function Calculator() {
       className="w-full max-w-[300px] rounded-2xl bg-neutral-950 p-2 font-sans shadow-2xl ring-1 ring-white/10"
       role="application"
       aria-label="计算器"
+      data-calculator-root
     >
       {/* 屏显：白底、右对齐，与键盘区层次区分 */}
       <div
